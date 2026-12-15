@@ -2,7 +2,7 @@
 // Fuente: instrumento ad hoc de 48 escenarios del TFG de Óscar Domínguez Táboas (Anexo III), con tres bloques:
 // referente (mala asignación de referente), derechos (no respeto de mis derechos) e intencion (intención dañosa).
 // «hostil» y «benevola» son las dos interpretaciones en primera persona, equiparadas en longitud.
-// condicion_lista_A: interpretación que ve la lista A; la lista B ve la otra.
+// Se presentan las dos interpretaciones en cada ítem, en orden aleatorio; condicion_lista_A ya no se usa (versiones anteriores, con listas).
 const ESTIMULOS = [
  {
   "item": 1,
@@ -439,7 +439,10 @@ const ESTIMULOS = [
 ];
 
 // Ítems de control de atención (no forman parte de los 48): se intercalan en el tercio y los dos tercios de la tarea.
+// Se presentan los dos pensamientos en orden aleatorio; la respuesta correcta es «correcta».
 const CONTROLES = [
- { "item": "c1", "contexto": "Estás en la cola del autobús con otras personas. Cuando llega el autobús, la gente empieza a subir por orden.", "interpretacion": "Para comprobar que lees con atención, toca «No» en la pregunta siguiente." },
- { "item": "c2", "contexto": "Estás en un parque sentada/o en un banco. A unos metros, unas personas pasean y charlan entre ellas.", "interpretacion": "Para comprobar que lees con atención, toca «No» en la pregunta siguiente." }
+ { "item": "c1", "contexto": "Estás en la cola del autobús con otras personas. Cuando llega el autobús, la gente empieza a subir por orden.",
+   "correcta": "Para comprobar que lees con atención, elige este pensamiento.", "incorrecta": "La gente está subiendo al autobús por orden." },
+ { "item": "c2", "contexto": "Estás en un parque sentada/o en un banco. A unos metros, unas personas pasean y charlan entre ellas.",
+   "correcta": "Para comprobar que lees con atención, elige este pensamiento.", "incorrecta": "Esas personas están dando un paseo tranquilo." }
 ];
