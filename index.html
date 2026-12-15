@@ -133,10 +133,10 @@
     <div class="cuerpo">
       <h1>Consentimiento informado</h1>
       <p>¡Hola!</p>
-      <p>Te invitamos a participar en un estudio sobre la forma en que las personas interpretan situaciones cotidianas en las que no está claro qué quiere hacer otra persona.</p>
+      <p>Si eres estudiante universitario/a, te invitamos a participar en un estudio sobre la forma en que las personas interpretan situaciones cotidianas en las que no está claro qué quiere hacer otra persona.</p>
       <p>Vas a leer situaciones breves de la vida diaria. Después de cada una verás un pensamiento sobre lo que ha pasado y responderás a unas preguntas tocando la pantalla. La tarea dura unos 30 minutos. Las situaciones son cotidianas y no describen violencia, aunque algunas pueden resultar algo molestas.</p>
-      <p>Tu participación es individual y voluntaria. Puedes abandonarla en cualquier momento, sin ningún perjuicio y sin dar explicaciones; en ese caso, no se guarda ningún dato. La participación no tiene compensación y no afecta a ningún servicio, tratamiento o actividad en la que participes.</p>
-      <p>No te pediremos el nombre ni otros datos que te identifiquen: las respuestas quedan asociadas a un código. Solo registramos la edad, el género, el nivel de estudios y la lengua materna. Los datos se tratan de acuerdo con el Reglamento General de Protección de Datos (Reglamento (UE) 2016/679) y con la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, se guardan en una carpeta protegida a la que solo tiene acceso el equipo de investigación, durante cinco años tras el final del proyecto, y se utilizan exclusivamente con fines de investigación científica. Los datos anónimos podrán compartirse en un repositorio científico de acceso abierto (OSF), sin ninguna información que permita identificarte.</p>
+      <p>Tu participación es individual y voluntaria. Puedes abandonarla en cualquier momento, sin ningún perjuicio y sin dar explicaciones; en ese caso, no se guarda ningún dato. La participación no tiene compensación ni efecto en la evaluación de ninguna asignatura.</p>
+      <p>No te pediremos el nombre ni otros datos que te identifiquen: las respuestas quedan asociadas a un código. Solo registramos la edad, el género, la lengua materna, la titulación y el curso, y te preguntamos si tienes algún diagnóstico de salud mental o de consumo de sustancias y si tomas medicación psicoactiva; en estas dos preguntas puedes elegir «Prefiero no responder». Los datos se tratan de acuerdo con el Reglamento General de Protección de Datos (Reglamento (UE) 2016/679) y con la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, se guardan en una carpeta protegida a la que solo tiene acceso el equipo de investigación, durante cinco años tras el final del proyecto, y se utilizan exclusivamente con fines de investigación científica. Los datos anónimos podrán compartirse en un repositorio científico de acceso abierto (OSF), sin ninguna información que permita identificarte.</p>
       <p>Para cualquier información adicional sobre el estudio y sobre tus derechos como participante, puedes escribir por WhatsApp a la investigadora responsable, Katia Rolán González: <a href="https://wa.me/34722485667">+34 722 485 667</a>.</p>
       <p class="pequeno">Este estudio lo desarrolla la Dra. Katia Rolán González (Laboratorio de Linguaxe e Cognición, Universidade de Vigo) a partir del instrumento de escenarios ambiguos elaborado en el Trabajo de Fin de Grado de Óscar Domínguez Táboas (Grado en Educación Social). [Referencia del dictamen del comité de ética, tras la aprobación.]</p>
     </div>
@@ -150,13 +150,18 @@
   <section class="pantalla" id="p-socio">
     <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Datos sociodemográficos</div><div class="sub">Antes de empezar</div></div></div>
     <div class="cuerpo">
-      <div class="campo"><label for="edad">Edad (en años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="99" placeholder="Por ejemplo, 45"></div>
+      <div class="campo"><label for="edad">Edad (en años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="99" placeholder="Por ejemplo, 20"></div>
       <div class="campo" data-campo="genero"><span class="pregunta">Género</span><div class="opciones">
         <button class="opcion">Mujer</button><button class="opcion">Hombre</button><button class="opcion">Otro</button><button class="opcion">Prefiero no responder</button></div></div>
-      <div class="campo" data-campo="estudios"><span class="pregunta">Estudios terminados</span><div class="opciones">
-        <button class="opcion">Sin estudios</button><button class="opcion">Primaria</button><button class="opcion">ESO o equivalente</button><button class="opcion">Bachillerato o FP</button><button class="opcion">Universitarios</button></div></div>
       <div class="campo" data-campo="lengua_materna"><span class="pregunta">Lengua materna</span><div class="opciones">
         <button class="opcion">Español</button><button class="opcion">Gallego</button><button class="opcion">Otra</button></div></div>
+      <div class="campo"><label for="titulacion">Titulación que cursas</label><input id="titulacion" type="text" autocomplete="off" placeholder="Por ejemplo, Educación Social"></div>
+      <div class="campo" data-campo="curso"><span class="pregunta">Curso</span><div class="opciones">
+        <button class="opcion">1.º</button><button class="opcion">2.º</button><button class="opcion">3.º</button><button class="opcion">4.º</button><button class="opcion">Máster</button><button class="opcion">Otro</button></div></div>
+      <div class="campo" data-campo="problemas_clinicos"><span class="pregunta">¿Tienes o has tenido algún diagnóstico de un problema de salud mental (por ejemplo, ansiedad, depresión o TDAH) o de consumo de sustancias?</span><div class="opciones">
+        <button class="opcion">No</button><button class="opcion">Sí, actualmente</button><button class="opcion">Sí, en el pasado</button><button class="opcion">Prefiero no responder</button></div></div>
+      <div class="campo" data-campo="medicacion_psicoactiva"><span class="pregunta">¿Tomas actualmente alguna medicación psicoactiva (por ejemplo, antidepresivos, ansiolíticos, estabilizadores del estado de ánimo, antipsicóticos o medicación para el TDAH)?</span><div class="opciones">
+        <button class="opcion">No</button><button class="opcion">Sí</button><button class="opcion">Prefiero no responder</button></div></div>
     </div>
     <div class="pie"><div class="aviso" id="aviso-socio">Responde a todas las preguntas.</div><button class="boton" id="b-socio" disabled>Continuar</button></div>
   </section>
@@ -332,15 +337,17 @@ document.querySelectorAll('[data-campo]').forEach(campo => {
     comprobarSocio();
   });
 });
-$('#edad').addEventListener('input', comprobarSocio);
+['#edad', '#titulacion'].forEach(s => $(s).addEventListener('input', comprobarSocio));
 function comprobarSocio() {
   const edad = parseInt($('#edad').value, 10);
-  const ok = edad >= 18 && edad <= 99 && ['genero', 'estudios', 'lengua_materna'].every(k => estado.socio[k]);
+  const ok = edad >= 18 && edad <= 99 && $('#titulacion').value.trim() !== '' &&
+    ['genero', 'lengua_materna', 'curso', 'problemas_clinicos', 'medicacion_psicoactiva'].every(k => estado.socio[k]);
   $('#b-socio').disabled = !ok;
   $('#aviso-socio').textContent = ok ? '' : 'Responde a todas las preguntas.';
 }
 $('#b-socio').onclick = () => {
   estado.socio.edad = parseInt($('#edad').value, 10);
+  estado.socio.titulacion = $('#titulacion').value.trim();
   mostrar('#p-instrucciones');
 };
 
@@ -460,7 +467,8 @@ function filaParticipante() {
     lista: estado.lista, lista_origen: estado.lista_origen,
     modo: MODO_PRUEBA ? 'prueba' : 'real', fecha_inicio: estado.inicio, fecha_fin: fin.toISOString(),
     duracion_min: Math.round((fin - new Date(estado.inicio)) / 600) / 100,
-    edad: estado.socio.edad, genero: estado.socio.genero, estudios: estado.socio.estudios, lengua_materna: estado.socio.lengua_materna,
+    edad: estado.socio.edad, genero: estado.socio.genero, lengua_materna: estado.socio.lengua_materna,
+    titulacion: estado.socio.titulacion, curso: estado.socio.curso, problemas_clinicos: estado.socio.problemas_clinicos, medicacion_psicoactiva: estado.socio.medicacion_psicoactiva,
     n_situaciones: exp.length, ancho_pantalla: window.innerWidth, alto_pantalla: window.innerHeight,
     controles_ok: ctr.filter(r => r.acepta === 'no').length, controles_n: ctr.length,
     sugerencias: estado.sugerencias || '',
