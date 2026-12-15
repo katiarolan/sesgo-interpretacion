@@ -155,7 +155,8 @@
         <button class="opcion">Mujer</button><button class="opcion">Hombre</button><button class="opcion">Otro</button><button class="opcion">Prefiero no responder</button></div></div>
       <div class="campo" data-campo="lengua_materna"><span class="pregunta">Lengua materna</span><div class="opciones">
         <button class="opcion">Español</button><button class="opcion">Gallego</button><button class="opcion">Otra</button></div></div>
-      <div class="campo"><label for="titulacion">Titulación que cursas</label><input id="titulacion" type="text" autocomplete="off" placeholder="Por ejemplo, Educación Social"></div>
+      <div class="campo" data-campo="titulacion"><span class="pregunta">Titulación que cursas</span><div class="opciones">
+        <button class="opcion">Trabajo Social</button><button class="opcion">Educación Social</button><button class="opcion">Traducción e Interpretación</button><button class="opcion">Estudios Lingüísticos</button></div></div>
       <div class="campo" data-campo="curso"><span class="pregunta">Curso</span><div class="opciones">
         <button class="opcion">1.º</button><button class="opcion">2.º</button><button class="opcion">3.º</button><button class="opcion">4.º</button><button class="opcion">Máster</button><button class="opcion">Otro</button></div></div>
       <div class="campo" data-campo="problemas_clinicos"><span class="pregunta">¿Tienes o has tenido algún diagnóstico de un problema de salud mental (por ejemplo, ansiedad, depresión o TDAH) o de consumo de sustancias?</span><div class="opciones">
@@ -337,17 +338,16 @@ document.querySelectorAll('[data-campo]').forEach(campo => {
     comprobarSocio();
   });
 });
-['#edad', '#titulacion'].forEach(s => $(s).addEventListener('input', comprobarSocio));
+$('#edad').addEventListener('input', comprobarSocio);
 function comprobarSocio() {
   const edad = parseInt($('#edad').value, 10);
-  const ok = edad >= 18 && edad <= 99 && $('#titulacion').value.trim() !== '' &&
-    ['genero', 'lengua_materna', 'curso', 'problemas_clinicos', 'medicacion_psicoactiva'].every(k => estado.socio[k]);
+  const ok = edad >= 18 && edad <= 99 &&
+    ['genero', 'lengua_materna', 'titulacion', 'curso', 'problemas_clinicos', 'medicacion_psicoactiva'].every(k => estado.socio[k]);
   $('#b-socio').disabled = !ok;
   $('#aviso-socio').textContent = ok ? '' : 'Responde a todas las preguntas.';
 }
 $('#b-socio').onclick = () => {
   estado.socio.edad = parseInt($('#edad').value, 10);
-  estado.socio.titulacion = $('#titulacion').value.trim();
   mostrar('#p-instrucciones');
 };
 
