@@ -227,7 +227,7 @@
 
 </div>
 
-<script src="estimulos.js?v=6"></script>
+<script src="estimulos.js?v=7"></script>
 <script>
 /* =========================================================================
    CONFIGURACIÓN
@@ -293,12 +293,17 @@ function escaparHTML(t) {
 /* =========================================================================
    ENSAYOS
    ========================================================================= */
-// Cada ítem presenta las dos interpretaciones; la posición de la hostil (arriba o abajo) se decide al azar en cada ítem.
+// Cada ítem presenta las dos interpretaciones. Posición equilibrada por participante: la interpretación hostil
+// va arriba en exactamente la mitad de los ítems (24 de 48) y abajo en la otra mitad; qué ítems llevan cada
+// posición se decide al azar para cada participante (con un número impar de ítems, el sobrante se sortea).
 function prepararEnsayos() {
   let items = ESTIMULOS.slice();
   if (MODO_PRUEBA) items = items.slice(0, CONFIG.ITEMS_MODO_PRUEBA);
-  const ens = barajar(items.map(it => {
-    const hostilArriba = Math.random() < 0.5;
+  const mitad = Math.floor(items.length / 2);
+  const posiciones = barajar(Array.from({ length: items.length }, (_, i) =>
+    i < mitad ? true : (i < 2 * mitad ? false : Math.random() < 0.5)));
+  const ens = barajar(items.map((it, i) => {
+    const hostilArriba = posiciones[i];
     const opciones = hostilArriba
       ? [{ tipo: 'hostil', texto: it.hostil }, { tipo: 'benevola', texto: it.benevola }]
       : [{ tipo: 'benevola', texto: it.benevola }, { tipo: 'hostil', texto: it.hostil }];
