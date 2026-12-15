@@ -141,7 +141,7 @@
       <p>Si eres estudiante universitario/a, te invitamos a participar en un estudio sobre la forma en que las personas interpretan situaciones cotidianas en las que no está claro qué quiere hacer otra persona.</p>
       <p>Vas a leer situaciones breves de la vida diaria. Después de cada una verás dos pensamientos posibles sobre lo que ha pasado, elegirás el que tendrías tú y responderás a unas preguntas tocando la pantalla. La tarea dura unos 30 minutos. Las situaciones son cotidianas y no describen violencia, aunque algunas pueden resultar algo molestas.</p>
       <p>Tu participación es individual y voluntaria. Puedes abandonarla en cualquier momento, sin ningún perjuicio y sin dar explicaciones; en ese caso, no se guarda ningún dato. La participación no tiene compensación ni efecto en la evaluación de ninguna asignatura.</p>
-      <p>No te pediremos el nombre ni otros datos que te identifiquen: las respuestas quedan asociadas a un código. Solo registramos la edad, el género, la lengua materna, la titulación y el curso, y te preguntamos si tienes algún diagnóstico de salud mental o de consumo de sustancias y si tomas medicación psicoactiva; en estas dos preguntas puedes elegir «Prefiero no responder». Los datos se tratan de acuerdo con el Reglamento General de Protección de Datos (Reglamento (UE) 2016/679) y con la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, se guardan en una carpeta protegida a la que solo tiene acceso el equipo de investigación, durante cinco años tras el final del proyecto, y se utilizan exclusivamente con fines de investigación científica. Los datos anónimos podrán compartirse en un repositorio científico de acceso abierto (OSF), sin ninguna información que permita identificarte.</p>
+      <p>No te pediremos el nombre ni otros datos que te identifiquen: las respuestas quedan asociadas a un código. Solo registramos la edad, el género, la lengua materna, la titulación y el curso, y te preguntamos si tienes algún diagnóstico de salud mental o de consumo de sustancias y si tomas medicación psicoactiva y cuál; en estas preguntas puedes elegir «Prefiero no responder». Los datos se tratan de acuerdo con el Reglamento General de Protección de Datos (Reglamento (UE) 2016/679) y con la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, se guardan en una carpeta protegida a la que solo tiene acceso el equipo de investigación, durante cinco años tras el final del proyecto, y se utilizan exclusivamente con fines de investigación científica. Los datos anónimos podrán compartirse en un repositorio científico de acceso abierto (OSF), sin ninguna información que permita identificarte.</p>
       <p>Para cualquier información adicional sobre el estudio y sobre tus derechos como participante, puedes escribir por WhatsApp a la investigadora responsable, Katia Rolán González: <a href="https://wa.me/34722485667">+34 722 485 667</a>.</p>
       <p class="pequeno">Este estudio lo desarrolla la Dra. Katia Rolán González (Laboratorio de Linguaxe e Cognición, Universidade de Vigo) a partir del instrumento de escenarios ambiguos elaborado en el Trabajo de Fin de Grado de Óscar Domínguez Táboas (Grado en Educación Social). [Referencia del dictamen del comité de ética, tras la aprobación.]</p>
     </div>
@@ -168,6 +168,8 @@
         <button class="opcion">No</button><button class="opcion">Sí, actualmente</button><button class="opcion">Sí, en el pasado</button><button class="opcion">Prefiero no responder</button></div></div>
       <div class="campo" data-campo="medicacion_psicoactiva"><span class="pregunta">¿Tomas actualmente alguna medicación psicoactiva (por ejemplo, antidepresivos, ansiolíticos, estabilizadores del estado de ánimo, antipsicóticos o medicación para el TDAH)?</span><div class="opciones">
         <button class="opcion">No</button><button class="opcion">Sí</button><button class="opcion">Prefiero no responder</button></div></div>
+      <div class="campo" id="campo-medicacion-cual" style="display:none"><label for="medicacion_cual">¿Qué medicación tomas? Escribe el nombre de cada medicamento.</label>
+        <input id="medicacion_cual" type="text" autocomplete="off" maxlength="300" placeholder="Por ejemplo, sertralina"></div>
     </div>
     <div class="pie"><div class="aviso" id="aviso-socio">Responde a todas las preguntas.</div><button class="boton" id="b-socio" disabled>Continuar</button></div>
   </section>
@@ -225,7 +227,7 @@
 
 </div>
 
-<script src="estimulos.js?v=5"></script>
+<script src="estimulos.js?v=6"></script>
 <script>
 /* =========================================================================
    CONFIGURACIÓN
@@ -332,19 +334,26 @@ document.querySelectorAll('[data-campo]').forEach(campo => {
     campo.querySelectorAll('.opcion').forEach(x => x.classList.remove('elegida'));
     b.classList.add('elegida');
     estado.socio[campo.dataset.campo] = b.textContent;
+    if (campo.dataset.campo === 'medicacion_psicoactiva') {
+      const si = b.textContent === 'Sí';
+      $('#campo-medicacion-cual').style.display = si ? 'block' : 'none';
+      if (!si) $('#medicacion_cual').value = '';
+    }
     comprobarSocio();
   });
 });
-$('#edad').addEventListener('input', comprobarSocio);
+['#edad', '#medicacion_cual'].forEach(s => $(s).addEventListener('input', comprobarSocio));
 function comprobarSocio() {
   const edad = parseInt($('#edad').value, 10);
   const ok = edad >= 18 && edad <= 99 &&
-    ['genero', 'lengua_materna', 'titulacion', 'curso', 'problemas_clinicos', 'medicacion_psicoactiva'].every(k => estado.socio[k]);
+    ['genero', 'lengua_materna', 'titulacion', 'curso', 'problemas_clinicos', 'medicacion_psicoactiva'].every(k => estado.socio[k]) &&
+    (estado.socio.medicacion_psicoactiva !== 'Sí' || $('#medicacion_cual').value.trim() !== '');
   $('#b-socio').disabled = !ok;
   $('#aviso-socio').textContent = ok ? '' : 'Responde a todas las preguntas.';
 }
 $('#b-socio').onclick = () => {
   estado.socio.edad = parseInt($('#edad').value, 10);
+  estado.socio.medicacion_cual = estado.socio.medicacion_psicoactiva === 'Sí' ? $('#medicacion_cual').value.trim() : '';
   mostrar('#p-instrucciones');
 };
 
@@ -455,7 +464,7 @@ function filaParticipante() {
     duracion_min: Math.round((fin - new Date(estado.inicio)) / 600) / 100,
     edad: estado.socio.edad, genero: estado.socio.genero, lengua_materna: estado.socio.lengua_materna,
     titulacion: estado.socio.titulacion, curso: estado.socio.curso, problemas_clinicos: estado.socio.problemas_clinicos,
-    medicacion_psicoactiva: estado.socio.medicacion_psicoactiva,
+    medicacion_psicoactiva: estado.socio.medicacion_psicoactiva, medicacion_cual: estado.socio.medicacion_cual,
     n_situaciones: exp.length, ancho_pantalla: window.innerWidth, alto_pantalla: window.innerHeight,
     controles_ok: ctr.filter(r => r.eleccion === 'correcta').length, controles_n: ctr.length,
     sugerencias: estado.sugerencias || '',
