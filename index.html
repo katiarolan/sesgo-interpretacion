@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e63">
+<title>Estudio sobre situaciones cotidianas</title>
+<meta name="claude:search" content="Tarea en línea para el teléfono móvil o la tableta, con el aspecto de una aplicación de chat. Cada situación social ambigua aparece en una nota y, después, una interpretación hostil o benévola en una burbuja de pensamiento; se responde si es lo que ha pasado y se valoran la intención, el enfado y la culpa de 1 a 9.">
+<style>
+  :root {
+    --cabecera: #0b6e63;
+    --fondo-chat: #ece5dd;
+    --burbuja-tu: #d9fdd3;
+    --burbuja-med: #ffffff;
+    --nota: #fff3c4;
+    --texto: #111b21;
+    --gris: #667781;
+    --acento: #0b6e63;
+    --boton-off: #b8c4c2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #d1d7db; color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px; line-height: 1.4; }
+  #app { max-width: 560px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; background: #fff; }
+  .pantalla { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .pantalla.activa { display: flex; }
+
+  /* Cabecera tipo aplicación de mensajería */
+  .cabecera { background: var(--cabecera); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #dfe5e7; color: var(--cabecera);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .cabecera .titulo { font-weight: 600; font-size: 17px; }
+  .cabecera .sub { font-size: 13px; opacity: .85; }
+  .cabecera .miembros { opacity: 1; font-weight: 500; }
+  .cabecera .contador { font-size: 12px; opacity: .75; }
+  .avatar.grupo { background: none; }
+  .progreso { height: 4px; background: #cfe3e0; flex-shrink: 0; }
+  .progreso div { height: 100%; width: 0; background: #25a18e; transition: width .3s; }
+
+  /* Zona de contenido */
+  .cuerpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 16px 24px; }
+  .cuerpo.chat { background: var(--fondo-chat); padding: 14px 10px 20px; }
+  .pie { flex-shrink: 0; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: #f0f2f5; border-top: 1px solid #dde1e3; }
+
+  h1 { font-size: 21px; margin: 4px 0 14px; }
+  p { margin: 0 0 12px; }
+  .pequeno { font-size: 14px; color: var(--gris); }
+
+  /* Botones */
+  .boton { display: block; width: 100%; border: 0; border-radius: 24px; padding: 14px 16px; font-size: 17px;
+    font-weight: 600; color: #fff; background: var(--acento); cursor: pointer; }
+  .boton:disabled { background: var(--boton-off); cursor: default; }
+  .boton.secundario { background: #fff; color: #b3261e; border: 1.5px solid #e0b4b0; margin-top: 10px; }
+  .aviso { text-align: center; font-size: 14px; color: var(--gris); margin-bottom: 8px; min-height: 1.2em; }
+
+  /* Burbujas */
+  .nota { background: var(--nota); color: #54470f; border-radius: 10px; padding: 10px 12px; margin: 4px 6px 16px;
+    font-size: 16px; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+  .nota .etiqueta { display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: #8a7414; margin-bottom: 3px; }
+  .fila { display: flex; margin: 6px 0; }
+  .fila.tu { justify-content: flex-end; }
+  .fila.med { justify-content: flex-start; }
+  .burbuja { max-width: 84%; padding: 7px 10px 8px; border-radius: 10px; box-shadow: 0 1px .5px rgba(0,0,0,.13);
+    position: relative; font-size: 17px; }
+  .tu .burbuja { background: var(--burbuja-tu); border-top-right-radius: 2px; }
+  .med .burbuja { background: var(--burbuja-med); border-top-left-radius: 2px; }
+  .burbuja .quien { display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .tu .quien { color: #1f7a4c; text-align: right; }
+  .med .quien { color: #6b3fa0; }
+  .aparece { animation: aparecer .25s ease-out both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Formularios */
+  .campo { margin-bottom: 20px; }
+  .campo > label, .campo > .pregunta { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea { width: 100%; font-size: 16px; padding: 12px; border: 1.5px solid #c9d1d4; border-radius: 10px; background: #fff; font-family: inherit; resize: vertical; }
+  .campo > label.casilla, .casilla { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; font-weight: 400; margin-top: 12px; }
+  .casilla input { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; accent-color: var(--acento); }
+  input[type=number], input[type=text], input[type=tel] { width: 100%; font-size: 17px; padding: 12px; border: 1.5px solid #c9d1d4;
+    border-radius: 10px; background: #fff; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opcion { border: 1.5px solid #c9d1d4; background: #fff; border-radius: 20px; padding: 9px 14px; font-size: 16px; cursor: pointer; }
+  .opcion.elegida { background: var(--acento); border-color: var(--acento); color: #fff; }
+
+  /* Escalas de 1 a 9 */
+  .escala { background: #fff; border-radius: 12px; padding: 12px 10px 10px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .escala .pregunta { font-weight: 600; font-size: 16px; margin-bottom: 10px; }
+  .escala .pregunta b { color: #6b3fa0; }
+  .escala.tu .pregunta b { color: #1f7a4c; }
+  .sino { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sino button { border: 1.5px solid #c9d1d4; background: #fff; border-radius: 24px; padding: 14px 0; font-size: 18px; font-weight: 600; color: var(--texto); cursor: pointer; }
+  .sino button.elegida { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .numeros { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+  .numeros button { aspect-ratio: 1 / 1; min-height: 32px; border: 1.5px solid #c9d1d4; background: #fff; border-radius: 50%;
+    font-size: 16px; font-weight: 600; color: var(--texto); padding: 0; cursor: pointer; }
+  .numeros button.elegida { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .extremos { display: flex; justify-content: space-between; font-size: 13px; color: var(--gris); margin-top: 6px; }
+  .extremos.con-centro { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; align-items: start; }
+  .extremos.con-centro .izq { grid-column: 1 / 5; }
+  .extremos.con-centro .centro { grid-column: 5; text-align: center; }
+  .extremos.con-centro .der { grid-column: 6 / 10; text-align: right; }
+  .recordatorio { margin-bottom: 14px; }
+  .recordatorio { margin-bottom: 18px; padding-bottom: 6px; border-bottom: 1px dashed #c2b8ab; }
+  .recordatorio .nota, .recordatorio .burbuja { font-size: 15px; }
+  .recordatorio .nota { margin: 0 4px 10px; padding: 8px 10px; }
+  .recordatorio .fila { margin: 4px 0; }
+  #valoracion { padding-top: 10px; }
+
+  .ejemplo { background: var(--fondo-chat); border-radius: 12px; padding: 10px 8px; margin: 8px 0 16px; }
+  .ejemplo .burbuja, .ejemplo .nota { font-size: 15px; }
+  .marca-prueba { position: fixed; top: 0; left: 0; right: 0; text-align: center; font-size: 12px; background: #b3261e; color: #fff;
+    padding: 2px 0; z-index: 10; }
+  /* Burbuja de pensamiento (interpretación) */
+  .fila.piensa { justify-content: flex-end; }
+  .piensa .burbuja { background: var(--burbuja-tu); border-radius: 18px; font-style: italic; }
+  .piensa .quien { color: #1f7a4c; text-align: right; font-style: normal; }
+  .piensa .burbuja::after { content: ""; position: absolute; right: 14px; bottom: -9px; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--burbuja-tu); box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+  .piensa .burbuja::before { content: ""; position: absolute; right: 6px; bottom: -16px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--burbuja-tu); }
+  .escala .pregunta b { color: #1f7a4c; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 1. Consentimiento -->
+  <section class="pantalla" id="p-consentimiento">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Estudio sobre situaciones cotidianas</div><div class="sub">Universidade de Vigo</div></div></div>
+    <div class="cuerpo">
+      <h1>Consentimiento informado</h1>
+      <p>¡Hola!</p>
+      <p>Te invitamos a participar en un estudio sobre la forma en que las personas interpretan situaciones cotidianas en las que no está claro qué quiere hacer otra persona.</p>
+      <p>Vas a leer situaciones breves de la vida diaria. Después de cada una verás un pensamiento sobre lo que ha pasado y responderás a unas preguntas tocando la pantalla. La tarea dura unos 30 minutos. Las situaciones son cotidianas y no describen violencia, aunque algunas pueden resultar algo molestas.</p>
+      <p>Tu participación es individual y voluntaria. Puedes abandonarla en cualquier momento, sin ningún perjuicio y sin dar explicaciones; en ese caso, no se guarda ningún dato. La participación no tiene compensación y no afecta a ningún servicio, tratamiento o actividad en la que participes.</p>
+      <p>No te pediremos el nombre ni otros datos que te identifiquen: las respuestas quedan asociadas a un código. Solo registramos la edad, el género, el nivel de estudios y la lengua materna. Los datos se tratan de acuerdo con el Reglamento General de Protección de Datos (Reglamento (UE) 2016/679) y con la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales, se guardan en una carpeta protegida a la que solo tiene acceso el equipo de investigación, durante cinco años tras el final del proyecto, y se utilizan exclusivamente con fines de investigación científica. Los datos anónimos podrán compartirse en un repositorio científico de acceso abierto (OSF), sin ninguna información que permita identificarte.</p>
+      <p>Para cualquier información adicional sobre el estudio y sobre tus derechos como participante, puedes escribir por WhatsApp a la investigadora responsable, Katia Rolán González: <a href="https://wa.me/34722485667">+34 722 485 667</a>.</p>
+      <p class="pequeno">Este estudio lo desarrolla la Dra. Katia Rolán González (Laboratorio de Linguaxe e Cognición, Universidade de Vigo) a partir del instrumento de escenarios ambiguos elaborado en el Trabajo de Fin de Grado de Óscar Domínguez Táboas (Grado en Educación Social). [Referencia del dictamen del comité de ética, tras la aprobación.]</p>
+    </div>
+    <div class="pie">
+      <button class="boton" id="b-acepto">He leído la información y acepto participar</button>
+      <button class="boton secundario" id="b-noacepto">No acepto participar</button>
+    </div>
+  </section>
+
+  <!-- 2. Datos sociodemográficos -->
+  <section class="pantalla" id="p-socio">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Datos sociodemográficos</div><div class="sub">Antes de empezar</div></div></div>
+    <div class="cuerpo">
+      <div class="campo"><label for="edad">Edad (en años)</label><input id="edad" type="number" inputmode="numeric" min="18" max="99" placeholder="Por ejemplo, 45"></div>
+      <div class="campo" data-campo="genero"><span class="pregunta">Género</span><div class="opciones">
+        <button class="opcion">Mujer</button><button class="opcion">Hombre</button><button class="opcion">Otro</button><button class="opcion">Prefiero no responder</button></div></div>
+      <div class="campo" data-campo="estudios"><span class="pregunta">Estudios terminados</span><div class="opciones">
+        <button class="opcion">Sin estudios</button><button class="opcion">Primaria</button><button class="opcion">ESO o equivalente</button><button class="opcion">Bachillerato o FP</button><button class="opcion">Universitarios</button></div></div>
+      <div class="campo" data-campo="lengua_materna"><span class="pregunta">Lengua materna</span><div class="opciones">
+        <button class="opcion">Español</button><button class="opcion">Gallego</button><button class="opcion">Otra</button></div></div>
+    </div>
+    <div class="pie"><div class="aviso" id="aviso-socio">Responde a todas las preguntas.</div><button class="boton" id="b-socio" disabled>Continuar</button></div>
+  </section>
+
+  <!-- 3. Instrucciones -->
+  <section class="pantalla" id="p-instrucciones">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Instrucciones</div><div class="sub">Lee con atención</div></div></div>
+    <div class="cuerpo">
+      <p>Vas a leer varias situaciones de la vida diaria. <b>Imagina que eres tú quien vive cada situación.</b></p>
+      <div class="ejemplo">
+        <div class="nota"><span class="etiqueta">Situación</span>Primero, en amarillo, lo que ocurre. Cuando la hayas leído, toca «Continuar».</div>
+        <div class="fila piensa"><div class="burbuja"><span class="quien">Piensas</span>Después aparece, en verde, un pensamiento sobre lo que ha pasado.</div></div>
+      </div>
+      <p>Lee el pensamiento como si fuera tuyo y toca «Responder». <b>Después responderás a unas preguntas, una en cada pantalla.</b> Toca la respuesta que mejor refleje lo que piensas o sientes; al tocarla, pasarás a la pregunta siguiente.</p>
+      <p>No hay respuestas correctas ni incorrectas. Responde con sinceridad, sin pensarlo demasiado.</p>
+    </div>
+    <div class="pie"><button class="boton" id="b-empezar">Empezar</button></div>
+  </section>
+
+  <!-- 4. Situación (presentación acumulativa: situación → pensamiento) -->
+  <section class="pantalla" id="p-chat">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Situaciones cotidianas</div><div class="sub miembros">Imagina que eres tú</div><div class="sub contador" id="contador-chat"></div></div></div>
+    <div class="progreso"><div id="barra-chat"></div></div>
+    <div class="cuerpo chat" id="chat"></div>
+    <div class="pie"><button class="boton" id="b-seguir">Continuar</button></div>
+  </section>
+
+  <!-- 5. Preguntas -->
+  <section class="pantalla" id="p-valoracion">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Situaciones cotidianas</div><div class="sub miembros">Imagina que eres tú</div><div class="sub contador" id="contador-val"></div></div></div>
+    <div class="progreso"><div id="barra-val"></div></div>
+    <div class="cuerpo chat" id="valoracion"></div>
+    <div class="pie"><div class="aviso" id="aviso-val">Toca la respuesta que mejor te represente.</div></div>
+  </section>
+
+  <!-- 6. Agradecimiento: sugerencias (opcional) -->
+  <section class="pantalla" id="p-gracias">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">¡Muchas gracias!</div><div class="sub">Antes de terminar</div></div></div>
+    <div class="cuerpo">
+      <h1>¡Muchas gracias por tu participación!</h1>
+      <p>Has terminado la tarea. Si quieres, antes de enviar tus respuestas puedes contarnos qué mejorarías o qué te ha gustado. Es opcional.</p>
+      <div class="campo"><label for="sugerencias">¿Qué mejorarías o qué te ha gustado? (opcional)</label>
+        <p class="pequeno">Por ejemplo: si las instrucciones se entendían bien, si alguna situación te pareció poco realista o confusa, o si la tarea se hizo larga.</p>
+        <textarea id="sugerencias" rows="5" maxlength="2000" placeholder="Escribe aquí tus sugerencias."></textarea></div>
+    </div>
+    <div class="pie"><div class="aviso" id="aviso-gracias"></div><button class="boton" id="b-enviar">Enviar y terminar</button></div>
+  </section>
+
+  <!-- 7. Envío y final -->
+  <section class="pantalla" id="p-fin">
+    <div class="cabecera"><div class="avatar">UV</div><div><div class="titulo">Fin de la tarea</div><div class="sub">Gracias por participar</div></div></div>
+    <div class="cuerpo" id="fin-cuerpo"></div>
+    <div class="pie" id="fin-pie" style="display:none"><button class="boton" id="b-reintentar">Volver a intentar el envío</button></div>
+  </section>
+
+</div>
+
+<script src="estimulos.js"></script>
+<script>
+/* =========================================================================
+   CONFIGURACIÓN
+   ========================================================================= */
+const CONFIG = {
+  // Dirección de la aplicación web de Google Apps Script (termina en /exec) de la hoja de cálculo
+  // de ESTE estudio (no la del estudio de mediación). Ver LEEME.txt y hoja_de_google.gs.
+  URL_HOJA: 'https://script.google.com/macros/s/AKfycbyXTJzefRlR9MaXELmjbOkHNRxnVtLu8xFK2mnfe7vk4nV_ANY6CX2C0tcVdKfIlQ1Z/exec',
+  // Identificador del experimento en DataPipe (pipe.jspsych.org) para la copia de seguridad en OSF.
+  // Crea un experimento nuevo en DataPipe para este estudio. Si se deja vacío, no se usa DataPipe.
+  DATAPIPE_ID: '',
+  // Prefijo de los archivos de la copia en OSF.
+  PREFIJO_ARCHIVO: 'sesgo_interpretacion_',
+  // Número de ítems en el modo de prueba (además de un control de atención).
+  ITEMS_MODO_PRUEBA: 3,
+};
+
+// Parámetros de la dirección:
+//   ?grupo=pd o ?grupo=control  → grupo de la persona participante (patología dual o control)
+//   ?codigo=XXX                 → código del centro para enlazar con los datos clínicos (opcional; nunca el nombre)
+//   ?lista=A o ?lista=B         → fuerza la lista (si no, se asigna al azar)
+//   ?prueba=1                   → modo de prueba
+const params = new URLSearchParams(location.search);
+const MODO_PRUEBA = params.has('prueba') || !location.hostname.endsWith('github.io');
+const GRUPO = ({ pd: 'pd', control: 'control' })[(params.get('grupo') || '').toLowerCase()] || 'sin_indicar';
+const CODIGO_CENTRO = (params.get('codigo') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);
+
+// Preguntas tras cada situación, una por pantalla y siempre en este orden.
+// La primera es el juicio rápido sobre la interpretación (aceptación); las tres siguientes recogen
+// las dimensiones de Culpabilidad (Blame) del AIHQ: intencionalidad, enfado y culpa.
+const PREGUNTAS = [
+  { id: 'acepta',     tipo: 'sino', titulo: 'Lo que ha pasado', pregunta: '¿crees que es eso lo que ha pasado?' },
+  { id: 'intencion',  titulo: 'Intención', pregunta: '¿crees que la otra persona lo ha hecho a propósito?', min: 'Seguro que no', max: 'Seguro que sí' },
+  { id: 'enfado',     titulo: 'Enfado',    pregunta: '¿cuánto te enfadarías?', min: 'Nada', max: 'Muchísimo' },
+  { id: 'culpa',      titulo: 'Culpa',     pregunta: '¿cuánto culparías a la otra persona?', min: 'Nada', max: 'Mucho' },
+];
+
+// Listas contrabalanceadas: la lista A ve la interpretación indicada en condicion_lista_A; la B, la otra.
+// Dentro de cada bloque temático, los ítems alternan, de modo que cada lista tiene 8 hostiles y 8 benévolas por bloque.
+const OTRA = { hostil: 'benevola', benevola: 'hostil' };
+
+/* =========================================================================
+   ESTADO
+   ========================================================================= */
+const estado = {
+  participante: Math.random().toString(36).slice(2, 8).toUpperCase(),
+  inicio: new Date().toISOString(),
+  lista: null, lista_origen: null,
+  socio: {},
+  ensayos: [], indice: 0,
+  filas: [],
+  t0: 0, respuestas: {}, rts: {},
+  enviado: false,
+};
+
+const $ = (s) => document.querySelector(s);
+const ahora = () => performance.now();
+
+function mostrar(id) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  $(id).classList.add('activa');
+  const cuerpo = $(id).querySelector('.cuerpo');
+  if (cuerpo) cuerpo.scrollTop = 0;
+}
+
+function barajar(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function escaparHTML(t) {
+  return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+/* =========================================================================
+   ASIGNACIÓN DE LISTA Y ENSAYOS
+   ========================================================================= */
+function asignarLista() {
+  const p = (params.get('lista') || '').toUpperCase();
+  if (p === 'A' || p === 'B') { estado.lista = p; estado.lista_origen = 'direccion'; }
+  else { estado.lista = Math.random() < 0.5 ? 'A' : 'B'; estado.lista_origen = 'aleatoria'; }
+}
+
+function prepararEnsayos() {
+  let items = ESTIMULOS.slice();
+  if (MODO_PRUEBA) items = items.slice(0, CONFIG.ITEMS_MODO_PRUEBA);
+  const ens = barajar(items.map(it => {
+    const c = estado.lista === 'A' ? it.condicion_lista_A : OTRA[it.condicion_lista_A];
+    return { item: it.item, categoria: it.categoria, condicion: c, contexto: it.contexto, interpretacion: it[c], control: false };
+  }));
+  // Controles de atención: en el tercio y en los dos tercios de la tarea (en el modo de prueba, solo uno, al final)
+  const ctrl = CONTROLES.map(c => ({ item: c.item, categoria: 'control', condicion: 'control', contexto: c.contexto, interpretacion: c.interpretacion, control: true }));
+  if (MODO_PRUEBA) ens.push(ctrl[0]);
+  else { ens.splice(Math.round(ens.length * 2 / 3), 0, ctrl[1]); ens.splice(Math.round(ens.length / 3), 0, ctrl[0]); }
+  estado.ensayos = ens;
+}
+
+/* =========================================================================
+   PANTALLAS
+   ========================================================================= */
+// Consentimiento
+$('#b-acepto').onclick = () => { mostrar('#p-socio'); };
+$('#b-noacepto').onclick = () => {
+  window.onbeforeunload = null;
+  $('#fin-cuerpo').innerHTML = '<h1>Gracias</h1><p>Has indicado que no aceptas participar. No se ha guardado ningún dato. Ya puedes cerrar esta ventana.</p>';
+  mostrar('#p-fin');
+};
+
+// Datos sociodemográficos
+document.querySelectorAll('[data-campo]').forEach(campo => {
+  campo.querySelectorAll('.opcion').forEach(b => b.onclick = () => {
+    campo.querySelectorAll('.opcion').forEach(x => x.classList.remove('elegida'));
+    b.classList.add('elegida');
+    estado.socio[campo.dataset.campo] = b.textContent;
+    comprobarSocio();
+  });
+});
+$('#edad').addEventListener('input', comprobarSocio);
+function comprobarSocio() {
+  const edad = parseInt($('#edad').value, 10);
+  const ok = edad >= 18 && edad <= 99 && ['genero', 'estudios', 'lengua_materna'].every(k => estado.socio[k]);
+  $('#b-socio').disabled = !ok;
+  $('#aviso-socio').textContent = ok ? '' : 'Responde a todas las preguntas.';
+}
+$('#b-socio').onclick = () => {
+  estado.socio.edad = parseInt($('#edad').value, 10);
+  mostrar('#p-instrucciones');
+};
+
+// Instrucciones
+$('#b-empezar').onclick = () => {
+  $('#b-empezar').disabled = true;
+  asignarLista();
+  prepararEnsayos();
+  estado.indice = 0;
+  mostrarSituacion();
+};
+
+function actualizarProgreso() {
+  const n = estado.ensayos.length;
+  $('#contador-chat').textContent = `Situación ${estado.indice + 1} de ${n}`;
+  const pct = (estado.indice / n * 100) + '%';
+  $('#barra-chat').style.width = pct; $('#barra-val').style.width = pct;
+}
+
+function htmlSituacion(e, animar) {
+  return `<div class="nota${animar ? ' aparece' : ''}"><span class="etiqueta">Situación</span>${escaparHTML(e.contexto)}</div>`;
+}
+function htmlPensamiento(e, animar) {
+  return `<div class="fila piensa${animar ? ' aparece' : ''}"><div class="burbuja"><span class="quien">Piensas</span>${escaparHTML(e.interpretacion)}</div></div>`;
+}
+
+// Presentación acumulativa: primero la situación; al tocar «Continuar» se añade debajo el pensamiento
+// (la situación sigue a la vista); al tocar «Responder» empiezan las preguntas.
+// rt_situacion_ms: desde que aparece la situación hasta «Continuar».
+// rt_interpretacion_ms: desde que aparece el pensamiento hasta «Responder» (incluye la posible relectura de la situación).
+function mostrarSituacion() {
+  const e = estado.ensayos[estado.indice];
+  actualizarProgreso();
+  estado.fase = 'situacion';
+  $('#chat').innerHTML = htmlSituacion(e, true);
+  $('#b-seguir').textContent = 'Continuar';
+  mostrar('#p-chat');
+  requestAnimationFrame(() => { estado.t0 = ahora(); });
+}
+$('#b-seguir').onclick = () => {
+  const e = estado.ensayos[estado.indice];
+  if (estado.fase === 'situacion') {
+    estado.rtSituacion = Math.round(ahora() - estado.t0);
+    estado.fase = 'pensamiento';
+    $('#chat').insertAdjacentHTML('beforeend', htmlPensamiento(e, true));
+    $('#b-seguir').textContent = 'Responder';
+    const cuerpo = $('#chat'); cuerpo.scrollTop = cuerpo.scrollHeight;
+    requestAnimationFrame(() => { estado.t0 = ahora(); });
+  } else if (estado.fase === 'pensamiento') {
+    estado.fase = 'preguntas';
+    estado.rtInterpretacion = Math.round(ahora() - estado.t0);
+    mostrarPregunta(0);
+  }
+};
+
+// Preguntas: una pantalla por pregunta. El tiempo de reacción va desde que se muestra la pantalla
+// hasta que la persona toca la respuesta; al tocarla, se pasa a la pregunta siguiente.
+// En los controles de atención solo se presenta la primera pregunta.
+function mostrarPregunta(k) {
+  const e = estado.ensayos[estado.indice];
+  const sc = PREGUNTAS[k];
+  const nPreg = e.control ? 1 : PREGUNTAS.length;
+  if (k === 0) { estado.respuestas = {}; estado.rts = {}; }
+  $('#contador-val').textContent = `Situación ${estado.indice + 1} de ${estado.ensayos.length} · Pregunta ${k + 1} de ${nPreg}`;
+  let html = `<div class="recordatorio">${htmlSituacion(e, false)}${htmlPensamiento(e, false)}</div>`;
+  html += `<div class="escala tu" data-escala="${sc.id}"><div class="pregunta"><b>${sc.titulo}:</b> ${sc.pregunta}</div>`;
+  if (sc.tipo === 'sino') {
+    html += `<div class="sino"><button data-v="no">No</button><button data-v="si">Sí</button></div></div>`;
+  } else {
+    html += `<div class="numeros">`;
+    for (let v = 1; v <= 9; v++) html += `<button data-v="${v}">${v}</button>`;
+    html += `</div><div class="extremos"><span>1 = ${sc.min}</span><span>9 = ${sc.max}</span></div></div>`;
+  }
+  $('#valoracion').innerHTML = html;
+  let respondida = false;
+  $('#valoracion').querySelectorAll('.numeros button, .sino button').forEach(b => b.onclick = () => {
+    if (respondida) return;
+    respondida = true;
+    estado.rts[sc.id] = Math.round(ahora() - estado.t1);
+    estado.respuestas[sc.id] = sc.tipo === 'sino' ? b.dataset.v : parseInt(b.dataset.v, 10);
+    b.classList.add('elegida');
+    setTimeout(() => {
+      if (k + 1 < nPreg) mostrarPregunta(k + 1); else guardarEnsayo();
+    }, 250);
+  });
+  mostrar('#p-valoracion');
+  const cuerpo = $('#valoracion');
+  cuerpo.scrollTop = cuerpo.scrollHeight;
+  requestAnimationFrame(() => { estado.t1 = ahora(); });
+}
+
+function guardarEnsayo() {
+  const e = estado.ensayos[estado.indice];
+  const fila = {
+    ensayo: estado.indice + 1, item: e.item, categoria: e.categoria, condicion: e.condicion, control: e.control,
+    rt_situacion_ms: estado.rtSituacion, rt_interpretacion_ms: estado.rtInterpretacion,
+  };
+  for (const sc of PREGUNTAS) { fila[sc.id] = estado.respuestas[sc.id]; fila['rt_' + sc.id + '_ms'] = estado.rts[sc.id]; }
+  estado.filas.push(fila);
+  estado.indice++;
+  if (estado.indice < estado.ensayos.length) mostrarSituacion(); else { $('#barra-val').style.width = '100%'; mostrar('#p-gracias'); }
+}
+
+/* =========================================================================
+   ENVÍO DE DATOS Y FINAL
+   ========================================================================= */
+const media = (a) => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length * 1000) / 1000 : '';
+
+// Una sola fila por participante: datos generales, índices resumen y, para cada ítem (por número),
+// su bloque, su condición, el orden en que apareció, los tiempos de lectura y cada respuesta con su tiempo de reacción.
+function filaParticipante() {
+  const fin = new Date();
+  const exp = estado.filas.filter(r => !r.control);
+  const ctr = estado.filas.filter(r => r.control);
+  const fila = {
+    participante: estado.participante, grupo: GRUPO, codigo_centro: CODIGO_CENTRO,
+    lista: estado.lista, lista_origen: estado.lista_origen,
+    modo: MODO_PRUEBA ? 'prueba' : 'real', fecha_inicio: estado.inicio, fecha_fin: fin.toISOString(),
+    duracion_min: Math.round((fin - new Date(estado.inicio)) / 600) / 100,
+    edad: estado.socio.edad, genero: estado.socio.genero, estudios: estado.socio.estudios, lengua_materna: estado.socio.lengua_materna,
+    n_situaciones: exp.length, ancho_pantalla: window.innerWidth, alto_pantalla: window.innerHeight,
+    controles_ok: ctr.filter(r => r.acepta === 'no').length, controles_n: ctr.length,
+    sugerencias: estado.sugerencias || '',
+  };
+  // Índices resumen por condición (proporción de «Sí» y medias de 1 a 9) y sesgo de interpretación
+  for (const c of ['hostil', 'benevola']) {
+    const r = exp.filter(x => x.condicion === c);
+    fila['prop_si_' + c] = media(r.map(x => x.acepta === 'si' ? 1 : 0));
+    for (const v of ['intencion', 'enfado', 'culpa']) fila['media_' + v + '_' + c] = media(r.map(x => x[v]));
+    fila['media_culpabilidad_' + c] = media(r.map(x => (x.intencion + x.enfado + x.culpa) / 3));
+  }
+  fila.indice_sesgo_hostil = (fila.prop_si_hostil !== '' && fila.prop_si_benevola !== '')
+    ? Math.round((fila.prop_si_hostil - fila.prop_si_benevola) * 1000) / 1000 : '';
+  // Columnas por ítem, ordenadas por número de ítem (i01 a i48)
+  for (const r of exp.slice().sort((a, b) => a.item - b.item)) {
+    const p = 'i' + String(r.item).padStart(2, '0') + '_';
+    fila[p + 'categoria'] = r.categoria;
+    fila[p + 'condicion'] = r.condicion;
+    fila[p + 'orden'] = r.ensayo;
+    fila[p + 'rt_situacion_ms'] = r.rt_situacion_ms;
+    fila[p + 'rt_interpretacion_ms'] = r.rt_interpretacion_ms;
+    for (const sc of PREGUNTAS) { fila[p + sc.id] = r[sc.id]; fila[p + 'rt_' + sc.id + '_ms'] = r['rt_' + sc.id + '_ms']; }
+  }
+  for (const r of ctr) {
+    const p = r.item + '_';
+    fila[p + 'orden'] = r.ensayo;
+    fila[p + 'acepta'] = r.acepta;
+    fila[p + 'rt_acepta_ms'] = r.rt_acepta_ms;
+  }
+  return fila;
+}
+
+function aCSV(filas) {
+  const cols = Object.keys(filas[0]);
+  const esc = v => { if (v === undefined || v === null) return ''; const t = String(v); return /[",\n;]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  return [cols.join(',')].concat(filas.map(f => cols.map(c => esc(f[c])).join(','))).join('\n');
+}
+
+const TEXTO_FINAL = '<h1>Tus respuestas se han guardado</h1>' +
+  '<p>Las situaciones que has leído son ficticias. En la vida diaria, una misma situación puede entenderse de varias maneras, y este estudio quiere conocer cómo las interpretamos y cómo nos hacen sentir. Los pensamientos que has visto los ha escrito el equipo de investigación: unos atribuían mala intención a la otra persona y otros no.</p>' +
+  '<p>Si tienes alguna duda, puedes escribir por WhatsApp a la investigadora responsable, Katia Rolán González: <a href="https://wa.me/34722485667">+34 722 485 667</a>.</p>' +
+  '<p>Ya puedes cerrar esta ventana.</p>';
+
+$('#b-enviar').onclick = () => {
+  estado.sugerencias = $('#sugerencias').value.trim();
+  terminar();
+};
+
+// Envía la fila a la hoja de cálculo de Google (pestaña «Datos»)
+async function enviarFila(tipo, fila) {
+  const r = await fetch(CONFIG.URL_HOJA, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ tipo, fila }),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.error || 'respuesta no válida');
+}
+
+// Copia de seguridad en OSF a través de DataPipe (un archivo CSV por participante)
+async function enviarDataPipe(nombre, csv) {
+  const r = await fetch('https://pipe.jspsych.org/api/data/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: '*/*' },
+    body: JSON.stringify({ experimentID: CONFIG.DATAPIPE_ID, filename: nombre, data: csv }),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+}
+
+async function terminar() {
+  window.onbeforeunload = null;
+  $('#barra-val').style.width = '100%';
+  const fila = filaParticipante();
+  estado.fila = fila;
+  estado.csv = aCSV([fila]);
+  mostrar('#p-fin');
+  if (MODO_PRUEBA) {
+    $('#fin-cuerpo').innerHTML = TEXTO_FINAL.replace('Tus respuestas se han guardado', 'Fin de la tarea') +
+      '<p class="pequeno"><b>Modo de prueba:</b> los datos no se han enviado. Lista ' + estado.lista + ', grupo «' + GRUPO + '»; índice de sesgo hostil = ' + fila.indice_sesgo_hostil + '.</p>';
+    return;
+  }
+  $('#fin-cuerpo').innerHTML = '<h1>Guardando tus respuestas…</h1><p>Por favor, no cierres esta ventana.</p>';
+  // Se envía a la hoja de Google y, como copia, a DataPipe. Basta con que llegue a uno de los dos;
+  // si uno falla, en el siguiente intento solo se repite el que falló.
+  const sello = estado.inicio.replace(/[^0-9]/g, '').slice(0, 14);
+  if (CONFIG.URL_HOJA && !estado.okHoja) {
+    try { await enviarFila('datos', fila); estado.okHoja = true; } catch (e) { console.warn('Hoja de Google:', e); }
+  }
+  if (CONFIG.DATAPIPE_ID && !estado.okDataPipe) {
+    try { await enviarDataPipe(CONFIG.PREFIJO_ARCHIVO + GRUPO + '_' + estado.participante + '_' + sello + '.csv', estado.csv); estado.okDataPipe = true; }
+    catch (e) { console.warn('DataPipe:', e); }
+  }
+  if (estado.okHoja || estado.okDataPipe) {
+    estado.enviado = true;
+    $('#fin-cuerpo').innerHTML = TEXTO_FINAL;
+  } else {
+    $('#fin-cuerpo').innerHTML = '<h1>No se han podido enviar los datos</h1><p>Parece que no hay conexión a internet. Comprueba la conexión (wifi o datos móviles) y pulsa el botón de abajo para volver a intentarlo. No cierres esta ventana: si la cierras, tus respuestas se perderán.</p>';
+    $('#fin-pie').style.display = 'block';
+  }
+}
+
+$('#b-reintentar').onclick = () => {
+  $('#fin-pie').style.display = 'none';
+  terminar();
+};
+
+// Aviso si se intenta salir a mitad de la tarea
+window.onbeforeunload = () => (estado.filas.length > 0 && !estado.enviado) ? '' : undefined;
+
+if (MODO_PRUEBA) {
+  const m = document.createElement('div'); m.className = 'marca-prueba';
+  m.textContent = 'PRUEBA · ' + CONFIG.ITEMS_MODO_PRUEBA + ' situaciones + 1 control · sin envío';
+  document.body.appendChild(m);
+  document.body.style.paddingTop = '18px';
+  $('#app').style.height = 'calc(100% - 18px)';
+}
+mostrar('#p-consentimiento');
+</script>
+</body>
+</html>
